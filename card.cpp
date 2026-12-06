@@ -387,6 +387,16 @@ int32_t card::get_infos(uint8_t* buf, uint32_t query_flag, int32_t use_cache) {
 	buffer_write<uint32_t>(finalize, query_flag);
 	return (int32_t)(p - buf);
 }
+size_t card::get_infos_size() const {
+	size_t result = 2 * sizeof(uint32_t);	// header
+	result += 15 * sizeof(uint32_t);	// QUERY_EQUIP_CARD
+	result += sizeof(uint32_t) + effect_target_cards.size() * sizeof(uint32_t);
+	result += sizeof(uint32_t) + xyz_materials.size() * sizeof(uint32_t);
+	result += sizeof(uint32_t) + counters.size() * sizeof(uint32_t);
+	result += 4 * sizeof(uint32_t);	// from QUERY_OWNER to QUERY_RSCALE
+	result += 2 * sizeof(uint32_t);	// QUERY_LINK
+	return result;
+}
 uint32_t card::get_info_location() const {
 	if(overlay_target) {
 		uint32_t c = overlay_target->current.controler;

@@ -222,6 +222,7 @@ public:
 	bool is_extra_deck_monster() const { return !!(data.type & TYPES_EXTRA_DECK); }
 
 	int32_t get_infos(uint8_t* buf, uint32_t query_flag, int32_t use_cache = TRUE);
+	size_t get_infos_size() const;
 	uint32_t get_info_location() const;
 	uint32_t get_public_info_location();
 	uint32_t get_original_code() const;
