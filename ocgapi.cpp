@@ -141,8 +141,7 @@ void set_player_info(intptr_t pduel, int32_t playerid, int32_t lp, int32_t start
 }
 void get_log_message(intptr_t pduel, char* buf) {
 	duel* pd = (duel*)pduel;
-	std::strncpy(buf, pd->strbuffer, sizeof pd->strbuffer - 1);
-	buf[sizeof pd->strbuffer - 1] = 0;
+	std::memcpy(buf, pd->strbuffer, SIZE_LOG_BUFFER);
 }
 int32_t get_message(intptr_t pduel, uint8_t* buf) {
 	duel* pd = (duel*)pduel;
@@ -313,44 +312,56 @@ int32_t query_field_card(intptr_t pduel, uint8_t playerid, uint8_t location, uin
 }
 int32_t query_field_info(intptr_t pduel, uint8_t* buf) {
 	duel* ptduel = (duel*)pduel;
-	uint8_t* p = buf;
-	*p++ = MSG_RELOAD_FIELD;
-	*p++ = (uint8_t)ptduel->game_field->core.duel_rule;
-	for(int playerid = 0; playerid < 2; ++playerid) {
-		auto& player = ptduel->game_field->player[playerid];
-		buffer_write<int32_t>(p, player.lp);
-		for(auto& pcard : player.list_mzone) {
-			if(pcard) {
-				*p++ = 1;
-				*p++ = pcard->current.position;
-				*p++ = (uint8_t)pcard->xyz_materials.size();
-			} else {
-				*p++ = 0;
-			}
+	if (!buf) {
+		size_t result = 2;
+		for (const auto& player : ptduel->game_field->player) {
+			result += sizeof(int32_t) + 6;
+			for (const auto& pcard : player.list_mzone)
+				result += (pcard ? 3 : 1);
+			for (const auto& pcard : player.list_szone)
+				result += (pcard ? 2 : 1);
 		}
-		for(auto& pcard : player.list_szone) {
-			if(pcard) {
-				*p++ = 1;
-				*p++ = pcard->current.position;
-			} else {
-				*p++ = 0;
-			}
-		}
-		*p++ = (uint8_t)player.list_main.size();
-		*p++ = (uint8_t)player.list_hand.size();
-		*p++ = (uint8_t)player.list_grave.size();
-		*p++ = (uint8_t)player.list_remove.size();
-		*p++ = (uint8_t)player.list_extra.size();
-		*p++ = (uint8_t)player.extra_p_count;
+		result += 1;
+		result += ptduel->game_field->core.current_chain.size() * (3 * sizeof(uint32_t) + 3);
+		return result;
 	}
-	*p++ = (uint8_t)ptduel->game_field->core.current_chain.size();
+	uint8_t* p = buf;
+	buffer_write<uint8_t>(p, MSG_RELOAD_FIELD);
+	buffer_write<uint8_t>(p, ptduel->game_field->core.duel_rule);
+	for(const auto& player : ptduel->game_field->player) {
+		buffer_write<int32_t>(p, player.lp);
+		for(const auto& pcard : player.list_mzone) {
+			if(pcard) {
+				buffer_write<uint8_t>(p, 1);
+				buffer_write<uint8_t>(p, pcard->current.position);
+				buffer_write<uint8_t>(p, pcard->xyz_materials.size());
+			} else {
+				buffer_write<uint8_t>(p, 0);
+			}
+		}
+		for(const auto& pcard : player.list_szone) {
+			if(pcard) {
+				buffer_write<uint8_t>(p, 1);
+				buffer_write<uint8_t>(p, pcard->current.position);
+			} else {
+				buffer_write<uint8_t>(p, 0);
+			}
+		}
+		buffer_write<uint8_t>(p, player.list_main.size());
+		buffer_write<uint8_t>(p, player.list_hand.size());
+		buffer_write<uint8_t>(p, player.list_grave.size());
+		buffer_write<uint8_t>(p, player.list_remove.size());
+		buffer_write<uint8_t>(p, player.list_extra.size());
+		buffer_write<uint8_t>(p, player.extra_p_count);
+	}
+	buffer_write<uint8_t>(p, ptduel->game_field->core.current_chain.size());
 	for(const auto& ch : ptduel->game_field->core.current_chain) {
 		effect* peffect = ch.triggering_effect;
 		buffer_write<uint32_t>(p, peffect->get_handler()->data.code);
 		buffer_write<uint32_t>(p, peffect->get_handler()->get_info_location());
-		*p++ = ch.triggering_controler;
-		*p++ = (uint8_t)ch.triggering_location;
-		*p++ = ch.triggering_sequence;
+		buffer_write<uint8_t>(p, ch.triggering_controler);
+		buffer_write<uint8_t>(p, ch.triggering_location);
+		buffer_write<uint8_t>(p, ch.triggering_sequence);
 		buffer_write<uint32_t>(p, peffect->description);
 	}
 	return (int32_t)(p - buf);

@@ -25,7 +25,7 @@ using card_set = std::set<card*, card_sort>;
 
 class duel {
 public:
-	char strbuffer[256]{};
+	char strbuffer[SIZE_LOG_BUFFER]{};
 	int32_t rng_version{ 2 };
 	interpreter* lua;
 	field* game_field;
