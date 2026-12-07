@@ -139,11 +139,11 @@ void set_player_info(intptr_t pduel, int32_t playerid, int32_t lp, int32_t start
 	if(drawcount >= 0)
 		pd->game_field->player[playerid].draw_count = drawcount;
 }
-void get_log_message(intptr_t pduel, char* buf) {
+void get_log_message(intptr_t pduel, char buf[]) {
 	duel* pd = (duel*)pduel;
 	std::memcpy(buf, pd->strbuffer, SIZE_LOG_BUFFER);
 }
-int32_t get_message(intptr_t pduel, uint8_t* buf) {
+int32_t get_message(intptr_t pduel, uint8_t buf[]) {
 	duel* pd = (duel*)pduel;
 	int32_t len = pd->read_buffer(buf);
 	pd->clear_buffer();
@@ -208,7 +208,7 @@ void new_tag_card(intptr_t pduel, uint32_t code, uint8_t owner, uint8_t location
 * @param buf byte array or nullptr
 * @return buffer length in bytes
 */
-int32_t query_card(intptr_t pduel, uint8_t playerid, uint8_t location, uint8_t sequence, uint32_t query_flag, uint8_t* buf, int32_t use_cache) {
+int32_t query_card(intptr_t pduel, uint8_t playerid, uint8_t location, uint8_t sequence, uint32_t query_flag, uint8_t buf[], int32_t use_cache) {
 	if (!check_playerid(playerid))
 		return LEN_FAIL;
 	duel* ptduel = (duel*)pduel;
@@ -268,7 +268,7 @@ int32_t query_field_count(intptr_t pduel, uint8_t playerid, uint8_t location) {
 	}
 	return 0;
 }
-int32_t query_field_card(intptr_t pduel, uint8_t playerid, uint8_t location, uint32_t query_flag, uint8_t* buf, int32_t use_cache) {
+int32_t query_field_card(intptr_t pduel, uint8_t playerid, uint8_t location, uint32_t query_flag, uint8_t buf[], int32_t use_cache) {
 	duel* ptduel = (duel*)pduel;
 	auto* lst = ptduel->game_field->get_field_vector(playerid, location);
 	if (!lst)
@@ -310,7 +310,7 @@ int32_t query_field_card(intptr_t pduel, uint8_t playerid, uint8_t location, uin
 	}
 	return static_cast<int32_t>(p - buf);
 }
-int32_t query_field_info(intptr_t pduel, uint8_t* buf) {
+int32_t query_field_info(intptr_t pduel, uint8_t buf[]) {
 	duel* ptduel = (duel*)pduel;
 	if (!buf) {
 		size_t result = 2;
@@ -369,7 +369,7 @@ int32_t query_field_info(intptr_t pduel, uint8_t* buf) {
 void set_responsei(intptr_t pduel, int32_t value) {
 	((duel*)pduel)->set_responsei(value);
 }
-void set_responseb(intptr_t pduel, uint8_t* buf) {
+void set_responseb(intptr_t pduel, uint8_t buf[]) {
 	((duel*)pduel)->set_responseb(buf);
 }
 int32_t preload_script(intptr_t pduel, const char* script_name) {
