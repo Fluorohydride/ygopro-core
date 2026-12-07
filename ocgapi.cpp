@@ -205,7 +205,7 @@ void new_tag_card(intptr_t pduel, uint32_t code, uint8_t owner, uint8_t location
 }
 /**
 * @brief Get card information.
-* @param buf int32_t array
+* @param buf byte array or nullptr
 * @return buffer length in bytes
 */
 int32_t query_card(intptr_t pduel, uint8_t playerid, uint8_t location, uint8_t sequence, uint32_t query_flag, uint8_t* buf, int32_t use_cache) {
@@ -225,13 +225,17 @@ int32_t query_card(intptr_t pduel, uint8_t playerid, uint8_t location, uint8_t s
 			return LEN_FAIL;
 		pcard = lst[sequence];
 	}
+	if (!buf) {
+		if (pcard) {
+			return pcard->get_infos_size();
+		}
+		return LEN_EMPTY;
+	}
 	if (pcard) {
 		return pcard->get_infos(buf, query_flag, use_cache);
 	}
-	else {
-		buffer_write<int32_t>(buf, LEN_EMPTY);
-		return LEN_EMPTY;
-	}
+	buffer_write<int32_t>(buf, LEN_EMPTY);
+	return LEN_EMPTY;
 }
 int32_t query_field_count(intptr_t pduel, uint8_t playerid, uint8_t location) {
 	duel* ptduel = (duel*)pduel;
@@ -265,51 +269,46 @@ int32_t query_field_count(intptr_t pduel, uint8_t playerid, uint8_t location) {
 	return 0;
 }
 int32_t query_field_card(intptr_t pduel, uint8_t playerid, uint8_t location, uint32_t query_flag, uint8_t* buf, int32_t use_cache) {
-	if (!check_playerid(playerid))
-		return LEN_FAIL;
 	duel* ptduel = (duel*)pduel;
-	auto& player = ptduel->game_field->player[playerid];
+	auto* lst = ptduel->game_field->get_field_vector(playerid, location);
+	if (!lst)
+		return LEN_FAIL;
+	if (!buf) {
+		size_t result = 0;
+		if (location == LOCATION_MZONE || location == LOCATION_SZONE) {
+			for (const auto& pcard : *lst) {
+				if (pcard) {
+					result += pcard->get_infos_size();
+				}
+				else {
+					result += LEN_EMPTY;
+				}
+			}
+			return result;
+		}
+		for (const auto& pcard : *lst) {
+			result += pcard->get_infos_size();
+		}
+		return result;
+	}
 	uint8_t* p = buf;
-	if(location == LOCATION_MZONE) {
-		for(auto& pcard : player.list_mzone) {
-			if(pcard) {
+	if (location == LOCATION_MZONE || location == LOCATION_SZONE) {
+		for (const auto& pcard : *lst) {
+			if (pcard) {
 				int32_t clen = pcard->get_infos(p, query_flag, use_cache);
 				p += clen;
-			} else {
+			}
+			else {
 				buffer_write<int32_t>(p, LEN_EMPTY);
 			}
 		}
+		return static_cast<int32_t>(p - buf);
 	}
-	else if(location == LOCATION_SZONE) {
-		for(auto& pcard : player.list_szone) {
-			if(pcard) {
-				int32_t clen = pcard->get_infos(p, query_flag, use_cache);
-				p += clen;
-			} else {
-				buffer_write<int32_t>(p, LEN_EMPTY);
-			}
-		}
+	for (const auto& pcard : *lst) {
+		int32_t clen = pcard->get_infos(p, query_flag, use_cache);
+		p += clen;
 	}
-	else {
-		card_vector* lst = nullptr;
-		if(location == LOCATION_HAND)
-			lst = &player.list_hand;
-		else if(location == LOCATION_GRAVE)
-			lst = &player.list_grave;
-		else if(location == LOCATION_REMOVED)
-			lst = &player.list_remove;
-		else if(location == LOCATION_EXTRA)
-			lst = &player.list_extra;
-		else if(location == LOCATION_DECK)
-			lst = &player.list_main;
-		else
-			return LEN_FAIL;
-		for(auto& pcard : *lst) {
-			int32_t clen = pcard->get_infos(p, query_flag, use_cache);
-			p += clen;
-		}
-	}
-	return (int32_t)(p - buf);
+	return static_cast<int32_t>(p - buf);
 }
 int32_t query_field_info(intptr_t pduel, uint8_t* buf) {
 	duel* ptduel = (duel*)pduel;
