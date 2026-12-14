@@ -37,16 +37,12 @@ workspace "ocgcoredll"
 
     filter { "configurations:Release", "action:vs*" }
         linktimeoptimization "On"
-        staticruntime "On"
         disablewarnings { "4334" }
-
-    filter { "configurations:Debug", "action:vs*" }
-        defines "_DEBUG"
-        staticruntime "On"
 
     filter "action:vs*"
         cdialect "C11"
         conformancemode "On"
+        staticruntime "On"
         buildoptions { "/utf-8" }
         defines { "_CRT_SECURE_NO_WARNINGS" }
 
