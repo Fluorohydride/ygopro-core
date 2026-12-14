@@ -26,10 +26,10 @@ workspace "ocgcoredll"
 
     filter "configurations:Release"
         optimize "Speed"
+        defines "NDEBUG"
 
     filter "configurations:Debug"
         symbols "On"
-        defines "_DEBUG"
 
     filter "system:windows"
         systemversion "latest"
@@ -37,12 +37,12 @@ workspace "ocgcoredll"
 
     filter { "configurations:Release", "action:vs*" }
         linktimeoptimization "On"
-        staticruntime "On"
         disablewarnings { "4334" }
 
     filter "action:vs*"
         cdialect "C11"
         conformancemode "On"
+        staticruntime "On"
         buildoptions { "/utf-8" }
         defines { "_CRT_SECURE_NO_WARNINGS" }
 
