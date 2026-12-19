@@ -150,7 +150,7 @@ int32_t get_message(intptr_t pduel, uint8_t* buf) {
 	pd->clear_buffer();
 	return len;
 }
-uint32_t get_message_length(intptr_t pduel) {
+int32_t get_message_length(intptr_t pduel) {
 	duel* pd = reinterpret_cast<duel*>(pduel);
 	return pd->message_buffer.size();
 }
