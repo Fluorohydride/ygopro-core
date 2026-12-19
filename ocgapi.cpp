@@ -145,9 +145,14 @@ void get_log_message(intptr_t pduel, char* buf) {
 	buf[sizeof pd->strbuffer - 1] = 0;
 }
 int32_t get_message(intptr_t pduel, uint8_t* buf) {
-	int32_t len = ((duel*)pduel)->read_buffer(buf);
-	((duel*)pduel)->clear_buffer();
+	duel* pd = reinterpret_cast<duel*>(pduel);
+	int32_t len = pd->read_buffer(buf);
+	pd->clear_buffer();
 	return len;
+}
+int32_t get_message_length(intptr_t pduel) {
+	duel* pd = reinterpret_cast<duel*>(pduel);
+	return pd->message_buffer.size();
 }
 uint32_t process(intptr_t pduel) {
 	duel* pd = (duel*)pduel;
