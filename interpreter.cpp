@@ -46,6 +46,7 @@ interpreter::interpreter(duel* pd, bool enable_unsafe_libraries)
 	if (!enable_unsafe_libraries) {
 		nil_out("dofile");
 		nil_out("loadfile");
+		nil_out("load");
 	}
 	//open all libs
 	scriptlib::open_cardlib(lua_state);
