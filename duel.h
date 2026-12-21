@@ -37,6 +37,7 @@ public:
 	std::unordered_set<group*> groups;
 	std::unordered_set<group*> sgroups;
 	std::unordered_set<effect*> effects;
+	std::vector<effect*> retired_effects;
 	std::unordered_set<effect*> uncopy;
 	
 	duel();

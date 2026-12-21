@@ -31,6 +31,8 @@ duel::~duel() {
 		delete pgroup;
 	for(auto& peffect : effects)
 		delete peffect;
+	for(auto& peffect : retired_effects)
+		delete peffect;
 	delete game_field;
 	delete lua;
 }
@@ -47,10 +49,13 @@ void duel::clear() {
 		lua->unregister_effect(peffect);
 		delete peffect;
 	}
+	for(auto& peffect : retired_effects)
+		delete peffect;
 	delete game_field;
 	cards.clear();
 	groups.clear();
 	effects.clear();
+	retired_effects.clear();
 	assumes.clear();
 	sgroups.clear();
 	uncopy.clear();
@@ -103,9 +108,10 @@ void duel::delete_group(group* pgroup) {
 	delete pgroup;
 }
 void duel::delete_effect(effect* peffect) {
+	if(!effects.erase(peffect))
+		return;
 	lua->unregister_effect(peffect);
-	effects.erase(peffect);
-	delete peffect;
+	retired_effects.push_back(peffect);
 }
 int32_t duel::read_buffer(uint8_t* buf) {
 	auto size = buffer_size();
