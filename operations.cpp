@@ -3597,12 +3597,17 @@ int32_t field::destroy(uint16_t step, group * targets, effect * reason_effect, u
 				targets->container.insert(rep);
 			}
 		}
+		std::vector<uint32_t> hints;
 		for (auto& peffect : indestructable_effect_set) {
 			peffect->dec_count();
+			hints.push_back(peffect->owner->data.code);
+		}
+		std::sort(hints.begin(), hints.end());
+		for (uint32_t code : hints) {
 			pduel->write_buffer8(MSG_HINT);
 			pduel->write_buffer8(HINT_CARD);
 			pduel->write_buffer8(0);
-			pduel->write_buffer32(peffect->owner->data.code);
+			pduel->write_buffer32(code);
 		}
 		operation_replace(EFFECT_DESTROY_REPLACE, 5, targets);
 		return FALSE;
