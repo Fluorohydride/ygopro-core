@@ -337,7 +337,6 @@ public:
 
 	template<typename T>
 	void filter_effect_container(const effect_container& container, uint32_t code, effect_filter f, T& eset);
-	void filter_effect_container(const effect_container& container, uint32_t code, effect_filter f, effect_collection& eset);
 	void filter_effect(uint32_t code, effect_set* eset, uint8_t sort = TRUE);
 	void filter_single_continuous_effect(uint32_t code, effect_set* eset, uint8_t sort = TRUE);
 	void filter_self_effect(uint32_t code, effect_set* eset, uint8_t sort = TRUE);
