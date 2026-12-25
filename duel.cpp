@@ -108,10 +108,9 @@ void duel::delete_effect(effect* peffect) {
 	delete peffect;
 }
 int32_t duel::read_buffer(uint8_t* buf) {
-	auto size = std::min<size_t>(message_buffer.size(), PROCESSOR_BUFFER_LEN);
-	if (size)
-		std::memcpy(buf, message_buffer.data(), size);
-	return size;
+	if (message_buffer.size())
+		std::memcpy(buf, message_buffer.data(), message_buffer.size());
+	return message_buffer.size();
 }
 void duel::release_script_group() {
 	for(auto& pgroup : sgroups) {
