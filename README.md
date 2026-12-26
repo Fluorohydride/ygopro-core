@@ -38,10 +38,17 @@ Set up the duel information.
 
 - `void get_log_message(intptr_t pduel, char* buf);`
 
+- `int32_t get_message_length(intptr_t pduel);`
+
+Returns the number of bytes available to `get_message()` without consuming them. Use this after loading a script when there is no `process()` result. A return value of -1 means the messages exceed `PROCESSOR_BUFFER_LEN`. End the duel without reading a partial message.
+
 - `int32_t get_message(intptr_t pduel, uint8_t* buf);`
 
-- `int32_t process(intptr_t pduel);`  
-Do a game tick.
+Copies the pending messages to `buf`, clears the queue and returns the number of bytes copied. Allocate enough space before calling this function and do not advance the duel between querying the length and reading the messages.
+
+- `uint32_t process(intptr_t pduel);`
+
+Do a game tick. The low 28 bits (`result & PROCESSOR_BUFFER_LEN`) give the byte count for the next `get_message()` call. The upper four bits contain the status flags.
 
 - `void new_card(intptr_t pduel, uint32_t code, uint8_t owner, uint8_t playerid, uint8_t location, uint8_t sequence, uint8_t position);`  
 Add a card to the duel state.

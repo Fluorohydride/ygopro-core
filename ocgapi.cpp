@@ -144,6 +144,12 @@ void get_log_message(intptr_t pduel, char* buf) {
 	std::strncpy(buf, pd->strbuffer, sizeof pd->strbuffer - 1);
 	buf[sizeof pd->strbuffer - 1] = 0;
 }
+int32_t get_message_length(intptr_t pduel) {
+	const auto* pd = reinterpret_cast<const duel*>(pduel);
+	if (pd->message_buffer.size() > PROCESSOR_BUFFER_LEN)
+		return -1;
+	return static_cast<int32_t>(pd->buffer_size());
+}
 int32_t get_message(intptr_t pduel, uint8_t* buf) {
 	int32_t len = ((duel*)pduel)->read_buffer(buf);
 	((duel*)pduel)->clear_buffer();
