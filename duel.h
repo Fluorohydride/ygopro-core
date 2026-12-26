@@ -43,8 +43,8 @@ public:
 	~duel();
 	void clear();
 	
-	uint32_t buffer_size() const {
-		return (uint32_t)message_buffer.size() & PROCESSOR_BUFFER_LEN;
+	uint32_t process_size() const {
+		return static_cast<uint32_t>(std::min<size_t>(message_buffer.size(), PROCESSOR_BUFFER_LEN));
 	}
 	card* new_card(uint32_t code);
 	group* new_group();
