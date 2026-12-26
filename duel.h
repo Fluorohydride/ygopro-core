@@ -43,6 +43,9 @@ public:
 	~duel();
 	void clear();
 	
+	uint32_t buffer_size() const {
+		return (uint32_t)message_buffer.size() & PROCESSOR_BUFFER_LEN;
+	}
 	card* new_card(uint32_t code);
 	group* new_group();
 	group* new_group(card* pcard);
