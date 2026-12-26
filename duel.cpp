@@ -129,16 +129,18 @@ void duel::restore_assumes() {
 	assumes.clear();
 }
 void duel::write_buffer(const void* data, size_t size) {
+	if (message_buffer.size() + size > INT32_MAX)
+		return;
 	vector_write_block(message_buffer, data, size);
 }
 void duel::write_buffer32(uint32_t value) {
-	vector_write<uint32_t>(message_buffer, value);
+	write_buffer(&value, sizeof(value));
 }
 void duel::write_buffer16(uint16_t value) {
-	vector_write<uint16_t>(message_buffer, value);
+	write_buffer(&value, sizeof(value));
 }
 void duel::write_buffer8(uint8_t value) {
-	vector_write<uint8_t>(message_buffer, value);
+	write_buffer(&value, sizeof(value));
 }
 void duel::clear_buffer() {
 	message_buffer.clear();
