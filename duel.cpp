@@ -129,7 +129,7 @@ void duel::restore_assumes() {
 	assumes.clear();
 }
 void duel::write_buffer(const void* data, size_t size) {
-	if (message_buffer.size() + size > INT32_MAX)
+	if (size > static_cast<size_t>(INT32_MAX) - message_buffer.size())
 		return;
 	vector_write_block(message_buffer, data, size);
 }
