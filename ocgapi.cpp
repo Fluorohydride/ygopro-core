@@ -155,6 +155,19 @@ int32_t get_message(intptr_t pduel, uint8_t* buf) {
 	((duel*)pduel)->clear_buffer();
 	return len;
 }
+int32_t get_message_v2(intptr_t pduel, uint8_t* buf, size_t buf_size) {
+	duel* pd = reinterpret_cast<duel*>(pduel);
+	const size_t len = pd->message_buffer.size();
+	if (len == 0 || !buf || buf_size < len)
+		return 0;
+	std::memcpy(buf, pd->message_buffer.data(), len);
+	pd->clear_buffer();
+	return len;
+}
+int32_t get_message_length(intptr_t pduel) {
+	duel* pd = reinterpret_cast<duel*>(pduel);
+	return pd->message_buffer.size();
+}
 uint32_t process(intptr_t pduel) {
 	duel* pd = (duel*)pduel;
 	uint32_t result = 0; 
