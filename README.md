@@ -40,11 +40,11 @@ Set up the duel information.
 
 - `int32_t get_message_length(intptr_t pduel);`
 
-Returns the number of bytes available to `get_message()` without consuming them. Use this after loading a script when there is no `process()` result. A return value of -1 means the messages exceed `PROCESSOR_BUFFER_LEN`. End the duel without reading a partial message.
+Returns the number of bytes available to `get_message()` without consuming them. Use this after loading a script when there is no `process()` result. A return value of `-1` indicates that the pending messages exceed the maximum size supported by `get_message()`. This is a fatal error. End the duel immediately without reading any further messages.
 
 - `int32_t get_message(intptr_t pduel, uint8_t* buf);`
 
-Copies the pending messages to `buf`, clears the queue and returns the number of bytes copied. Allocate enough space before calling this function and do not advance the duel between querying the length and reading the messages.
+Copies the pending messages to `buf`, clears the queue and returns the number of bytes copied. Allocate enough space before calling this function. Do not advance the duel between querying the length and reading the messages.
 
 - `uint32_t process(intptr_t pduel);`
 
