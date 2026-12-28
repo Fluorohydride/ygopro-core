@@ -44,7 +44,6 @@ OCGCORE_API void start_duel(intptr_t pduel, uint32_t options);
 OCGCORE_API void end_duel(intptr_t pduel);
 OCGCORE_API void set_player_info(intptr_t pduel, int32_t playerid, int32_t lp, int32_t startcount, int32_t drawcount);
 OCGCORE_API void get_log_message(intptr_t pduel, char* buf);
-OCGCORE_API int32_t get_message_length(intptr_t pduel);
 OCGCORE_API int32_t get_message(intptr_t pduel, uint8_t* buf);
 OCGCORE_API int32_t get_message_length_v2(intptr_t pduel);
 OCGCORE_API int32_t get_message_v2(intptr_t pduel, uint8_t* buf, size_t buf_size);

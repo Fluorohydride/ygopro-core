@@ -38,29 +38,10 @@ Set up the duel information.
 
 - `void get_log_message(intptr_t pduel, char* buf);`
 
-- `int32_t get_message_length(intptr_t pduel);`
-
-Returns the number of bytes available to `get_message()` without consuming them. Use this after loading a script when there is no `process()` result. A return value of `-1` indicates that the pending messages exceed the maximum size supported by `get_message()`. This is a fatal error. End the duel immediately without reading any further messages.
-
 - `int32_t get_message(intptr_t pduel, uint8_t* buf);`
 
-Copies the pending messages to `buf`, clears the queue and returns the number of bytes copied. Allocate enough space before calling this function. Do not advance the duel between querying the length and reading the messages.
-
-- `int32_t get_message_length_v2(intptr_t pduel);`
-
-Return the total size of the message buffer in bytes without consuming it.  
-This is useful for checking the message buffer size outside the `process()` loop, such as when loading a Lua script.
-
-- `int32_t get_message_v2(intptr_t pduel, uint8_t* buf, size_t buf_size);`
-
-Copy the full message buffer into `buf` (with size `buf_size`) and clear the message buffer.  
-If `buf` is not null and `buf_size` is large enough, it returns the number of bytes copied.  
-Otherwise, it returns `0` without consuming the data.  
-It is recommended to call `get_message_length_v2` to determine the required buffer size before calling this function.
-
-- `uint32_t process(intptr_t pduel);`
-
-Do a game tick. The low 28 bits (`result & PROCESSOR_BUFFER_LEN`) give the byte count for the next `get_message()` call. The upper four bits contain the status flags.
+- `int32_t process(intptr_t pduel);`  
+Do a game tick.
 
 - `void new_card(intptr_t pduel, uint32_t code, uint8_t owner, uint8_t playerid, uint8_t location, uint8_t sequence, uint8_t position);`  
 Add a card to the duel state.
