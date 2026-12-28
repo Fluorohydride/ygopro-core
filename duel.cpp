@@ -108,7 +108,7 @@ void duel::delete_effect(effect* peffect) {
 	delete peffect;
 }
 int32_t duel::read_buffer(uint8_t* buf) {
-	auto size = buffer_size();
+	auto size = process_size();
 	if (size)
 		std::memcpy(buf, message_buffer.data(), size);
 	return (int32_t)size;
