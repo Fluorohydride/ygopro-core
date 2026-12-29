@@ -2615,13 +2615,6 @@ void card::filter_effect_container(const effect_container& container, uint32_t c
 			eset.push_back(it->second);
 	}
 }
-void card::filter_effect_container(const effect_container& container, uint32_t code, effect_filter f, effect_collection& eset) {
-	auto rg = container.equal_range(code);
-	for (auto it = rg.first; it != rg.second; ++it) {
-		if (f(this, it->second))
-			eset.insert(it->second);
-	}
-}
 void card::filter_effect(uint32_t code, effect_set* eset, uint8_t sort) {
 	filter_effect_container(single_effect, code, default_single_filter, *eset);
 	for (auto& pcard : equiping_cards)
@@ -2876,7 +2869,7 @@ int32_t card::check_set_procedure(effect* proc, uint8_t playerid, uint8_t ignore
 	return FALSE;
 }
 void card::filter_spsummon_procedure(uint8_t playerid, effect_set* peset, uint32_t summon_type, material_info info) {
-	effect_collection proc_set;
+	effect_set proc_set;
 	filter_effect_container(field_effect, EFFECT_SPSUMMON_PROC, accept_filter, proc_set);
 	for (auto& peffect : proc_set) {
 		uint8_t toplayer{};
@@ -2904,7 +2897,7 @@ void card::filter_spsummon_procedure(uint8_t playerid, effect_set* peset, uint32
 	}
 }
 void card::filter_spsummon_procedure_g(uint8_t playerid, effect_set* peset) {
-	effect_collection proc_set;
+	effect_set proc_set;
 	filter_effect_container(field_effect, EFFECT_SPSUMMON_PROC_G, accept_filter, proc_set);
 	for (auto& peffect : proc_set) {
 		if(!peffect->is_available() || !peffect->check_count_limit(playerid))
