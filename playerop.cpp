@@ -14,6 +14,28 @@
 #include <algorithm>
 #include <stack>
 
+static void sort_select_chains(chain_array& chains) {
+	std::sort(chains.begin(), chains.end(), [](const chain& a, const chain& b) {
+		if(a.triggering_effect->id != b.triggering_effect->id)
+			return a.triggering_effect->id < b.triggering_effect->id;
+		return a.chain_id < b.chain_id;
+	});
+	// Comparing by description only for matching handlers can create cycles. Preserve each card's slots in effect ID order for replays.
+	for(size_t i = 1; i < chains.size(); ++i) {
+		auto peffect = chains[i].triggering_effect;
+		size_t pos = i;
+		for(size_t j = i; j > 0; --j) {
+			auto prev = chains[j - 1].triggering_effect;
+			if(prev->handler != peffect->handler)
+				continue;
+			if(prev->description <= peffect->description)
+				break;
+			std::swap(chains[j - 1], chains[pos]);
+			pos = j - 1;
+		}
+	}
+}
+
 bool field::check_response(size_t vector_size, int32_t min_len, int32_t max_len) const {
 	const int32_t len = returns.bvalue[0];
 	if (len < min_len || len > max_len)
@@ -34,7 +56,7 @@ int32_t field::select_battle_command(uint16_t step, uint8_t playerid) {
 		pduel->write_buffer8(playerid);
 		//Activatable
 		pduel->write_buffer8((uint8_t)core.select_chains.size());
-		std::sort(core.select_chains.begin(), core.select_chains.end(), chain::chain_operation_sort);
+		sort_select_chains(core.select_chains);
 		for(const auto& ch : core.select_chains) {
 			effect* peffect = ch.triggering_effect;
 			card* pcard = peffect->get_handler();
@@ -126,7 +148,7 @@ int32_t field::select_idle_command(uint16_t step, uint8_t playerid) {
 		}
 		//idle activate
 		pduel->write_buffer8((uint8_t)core.select_chains.size());
-		std::sort(core.select_chains.begin(), core.select_chains.end(), chain::chain_operation_sort);
+		sort_select_chains(core.select_chains);
 		for(const auto& ch : core.select_chains) {
 			effect* peffect = ch.triggering_effect;
 			card* pcard = peffect->get_handler();
@@ -357,7 +379,7 @@ int32_t field::select_chain(uint16_t step, uint8_t playerid, uint8_t spe_count) 
 		pduel->write_buffer8(spe_count);
 		pduel->write_buffer32(pduel->game_field->core.hint_timing[playerid]);
 		pduel->write_buffer32(pduel->game_field->core.hint_timing[1 - playerid]);
-		std::sort(core.select_chains.begin(), core.select_chains.end(), chain::chain_operation_sort);
+		sort_select_chains(core.select_chains);
 		for(const auto& ch : core.select_chains) {
 			effect* peffect = ch.triggering_effect;
 			card* pcard = peffect->get_handler();

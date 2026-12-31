@@ -73,7 +73,6 @@ struct chain {
 	uint32_t flag{ 0 };
 	effect_set required_handorset_effects;
 
-	static bool chain_operation_sort(const chain& c1, const chain& c2);
 	void set_triggering_state(card* pcard);
 };
 
